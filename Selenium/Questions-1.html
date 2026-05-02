@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selenium + Java Interview Q&A</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #00e5a0;
+    --accent2: #7b6cff;
+    --accent3: #ff6c6c;
+    --text: #e8e8f0;
+    --muted: #7a7a9a;
+    --tag-bg: rgba(0,229,160,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Ambient bg */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: -20%;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(123,108,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -20%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    padding: 60px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.1s ease forwards;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.2s ease forwards;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 560px;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.3s ease forwards;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 32px;
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.5s 0.4s ease forwards;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* FILTER TABS */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.5s 0.5s ease forwards;
+  }
+
+  .filter-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--tag-bg);
+  }
+
+  /* QUESTION CARDS */
+  .questions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 80px;
+  }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    opacity: 0;
+    animation: fadeUp 0.4s ease forwards;
+  }
+
+  .q-card:hover { border-color: #3a3a5a; }
+  .q-card.open { border-color: var(--accent2); }
+
+  .q-header {
+    padding: 18px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    user-select: none;
+  }
+
+  .q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 28px;
+    margin-top: 3px;
+    letter-spacing: 1px;
+  }
+
+  .q-content { flex: 1; }
+
+  .q-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .tag-core    { background: rgba(0,229,160,0.1);  color: #00e5a0; border: 1px solid rgba(0,229,160,0.2); }
+  .tag-adv     { background: rgba(123,108,255,0.1); color: #9b8dff; border: 1px solid rgba(123,108,255,0.2); }
+  .tag-fw      { background: rgba(255,108,108,0.1); color: #ff8c8c; border: 1px solid rgba(255,108,108,0.2); }
+  .tag-perf    { background: rgba(255,200,80,0.1);  color: #ffc850; border: 1px solid rgba(255,200,80,0.2); }
+  .tag-design  { background: rgba(80,200,255,0.1);  color: #50c8ff; border: 1px solid rgba(80,200,255,0.2); }
+  .tag-debug   { background: rgba(255,150,80,0.1);  color: #ff9650; border: 1px solid rgba(255,150,80,0.2); }
+
+  .q-text {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .q-chevron {
+    color: var(--muted);
+    font-size: 16px;
+    transition: transform 0.3s, color 0.2s;
+    min-width: 20px;
+    text-align: center;
+    margin-top: 2px;
+  }
+
+  .q-card.open .q-chevron {
+    transform: rotate(180deg);
+    color: var(--accent2);
+  }
+
+  .q-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+
+  .q-card.open .q-answer { max-height: 1000px; }
+
+  .q-answer-inner {
+    padding: 0 20px 20px 62px;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+  }
+
+  .answer-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .answer-text {
+    font-size: 14px;
+    color: #b0b0c8;
+    line-height: 1.75;
+  }
+
+  .answer-text code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    background: #1e1e2e;
+    color: #a0cfff;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid #2a2a4a;
+  }
+
+  .answer-text strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* Difficulty dot */
+  .diff {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .diff-easy   { background: #00e5a0; }
+  .diff-med    { background: #ffc850; }
+  .diff-hard   { background: #ff6c6c; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    .q-answer-inner { padding-left: 20px; }
+    .stats-bar { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">Interview Prep · 3–5 YOE</div>
+    <h1>Selenium + Java<br><span>Scenario Questions</span></h1>
+    <p class="subtitle">50 practical, scenario-based questions covering real-world automation challenges for mid-senior QA engineers.</p>
+    <div class="stats-bar">
+      <div class="stat"><span class="stat-num">50</span><span class="stat-label">Questions</span></div>
+      <div class="stat"><span class="stat-num">8</span><span class="stat-label">Categories</span></div>
+      <div class="stat"><span class="stat-num">3–5</span><span class="stat-label">Years Target</span></div>
+    </div>
+  </header>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="core">Core Selenium</button>
+    <button class="filter-btn" data-filter="adv">Advanced</button>
+    <button class="filter-btn" data-filter="fw">Frameworks</button>
+    <button class="filter-btn" data-filter="perf">Performance</button>
+    <button class="filter-btn" data-filter="design">Design</button>
+    <button class="filter-btn" data-filter="debug">Debugging</button>
+  </div>
+
+  <div class="questions-list" id="qList"></div>
+
+  <footer>SELENIUM · JAVA · TESTNG · MAVEN · CI/CD · 2024</footer>
+</div>
+
+<script>
+const questions = [
+  // ── CORE SELENIUM ──
+  {
+    n: 1, tags: ['core'], diff: 'easy',
+    q: "Your test works fine locally but fails in CI because elements aren't found. How do you approach fixing this?",
+    a: "This is a classic <strong>implicit vs explicit wait</strong> problem. In CI, pages may load slower. Replace <code>Thread.sleep()</code> with <code>WebDriverWait</code> and <code>ExpectedConditions</code> (e.g., <code>visibilityOfElementLocated</code>). Also check if CI uses a headless browser — some CSS-dependent conditions differ. Add screenshots on failure to inspect the DOM state."
+  },
+  {
+    n: 2, tags: ['core'], diff: 'med',
+    q: "A login button becomes stale after a page redirect. Your test throws a StaleElementReferenceException. How do you handle it?",
+    a: "<code>StaleElementReferenceException</code> means the DOM was re-rendered. Solutions: (1) Re-locate the element inside a retry loop using a helper method. (2) Use <code>ExpectedConditions.refreshed()</code>. (3) Avoid caching <code>WebElement</code> references across page transitions — re-find them after navigation. In Page Object Model, don't store elements as fields if the page reloads."
+  },
+  {
+    n: 3, tags: ['core'], diff: 'med',
+    q: "How would you handle a file download in a headless Chrome browser during an automated test?",
+    a: "Set Chrome preferences via <code>ChromeOptions</code>: set <code>download.default_directory</code>, <code>download.prompt_for_download</code> to false, and <code>safebrowsing.enabled</code> to true. For headless, use the <code>DevTools</code> protocol via <code>ChromeDriver</code>'s <code>executeCdpCommand</code> to enable downloads: <code>send('Page.setDownloadBehavior', {behavior:'allow', downloadPath:'/tmp'})</code>. Then poll the directory until the file appears."
+  },
+  {
+    n: 4, tags: ['core'], diff: 'easy',
+    q: "An element is in an iframe. Your driver can't find it. What's the solution and what can go wrong?",
+    a: "Switch context with <code>driver.switchTo().frame()</code> — pass index, name/id, or a <code>WebElement</code>. After interacting, call <code>driver.switchTo().defaultContent()</code> or <code>parentFrame()</code>. Common pitfalls: forgetting to switch back, nested iframes (you must switch level by level), and iframes loaded dynamically (use explicit wait before switching)."
+  },
+  {
+    n: 5, tags: ['core'], diff: 'hard',
+    q: "You need to automate drag-and-drop but the standard Actions API doesn't work on an HTML5 canvas. How do you proceed?",
+    a: "HTML5 drag-and-drop events aren't fired by Selenium's <code>Actions</code> class. Use JavaScript to dispatch <code>dragstart</code>, <code>dragover</code>, and <code>drop</code> events manually via <code>JavascriptExecutor</code>. Libraries like <code>DragAndDropHelper</code> inject a JS snippet to simulate these. Alternatively, use <code>Robot</code> class with absolute screen coordinates — but this is brittle in headless. Another option is using <code>Actions.moveToElement().clickAndHold().moveByOffset().release()</code> with precise pixel offsets."
+  },
+  {
+    n: 6, tags: ['core'], diff: 'med',
+    q: "A dropdown is not a native <select> element — it's a custom div-based component. How do you automate selecting an option?",
+    a: "Click the dropdown trigger element to expand it, then wait for the options list to appear (<code>ExpectedConditions.visibilityOf</code>). Find all option elements and iterate to match by text using <code>element.getText().equals(value)</code>, then click the match. If options load lazily (virtual scroll), you may need to scroll inside the dropdown container using <code>JavascriptExecutor</code> or <code>Actions.scrollToElement()</code>."
+  },
+  {
+    n: 7, tags: ['core'], diff: 'easy',
+    q: "How would you capture a screenshot only when a test fails, without capturing on every step?",
+    a: "Implement a TestNG <code>ITestListener</code> and override <code>onTestFailure()</code>. Inside it, cast <code>WebDriver</code> to <code>TakesScreenshot</code> and call <code>getScreenshotAs(OutputType.FILE)</code>. Copy the file to a timestamped path. For Cucumber, use an <code>@After</code> hook that checks the <code>Scenario</code> status. Attach the screenshot bytes to the report using <code>scenario.attach()</code> or Allure's <code>Allure.addAttachment()</code>."
+  },
+  {
+    n: 8, tags: ['core'], diff: 'hard',
+    q: "You need to verify a PDF file's content that's opened in the browser. How do you approach this?",
+    a: "PDFs rendered in-browser are not inspectable via Selenium DOM. Three approaches: (1) Download the PDF and use <strong>Apache PDFBox</strong> — <code>PDDocument.load(file)</code> then <code>PDFTextStripper.getText()</code>. (2) Intercept the PDF URL via BrowserMob Proxy and fetch it with Apache HttpClient, then parse. (3) If the PDF URL is accessible, fetch it directly using <code>RestAssured</code> or <code>HttpClient</code> and parse with PDFBox."
+  },
+  {
+    n: 9, tags: ['core'], diff: 'med',
+    q: "An alert box appears intermittently (not on every test run). How do you handle it without failing the test?",
+    a: "Wrap the alert-handling code in a try-catch. After your action, use a short explicit wait: <code>new WebDriverWait(driver, Duration.ofSeconds(2)).until(ExpectedConditions.alertIsPresent())</code> inside a try block. If <code>TimeoutException</code> is caught, continue. In the success path, call <code>driver.switchTo().alert().accept()</code>. This pattern avoids flakiness from both presence and absence of the alert."
+  },
+  {
+    n: 10, tags: ['core'], diff: 'med',
+    q: "You need to test a multi-window flow where clicking a button opens a new tab. How do you switch and validate?",
+    a: "Save the original window handle with <code>driver.getWindowHandle()</code>. After the click, wait until <code>driver.getWindowHandles().size() > 1</code>. Iterate <code>getWindowHandles()</code>, skip the original, and switch to the new one with <code>driver.switchTo().window(handle)</code>. Perform assertions, then close the new tab and switch back to the original handle. Always use explicit wait — new windows take time to open."
+  },
+
+  // ── ADVANCED SELENIUM ──
+  {
+    n: 11, tags: ['adv'], diff: 'hard',
+    q: "How would you implement a retry mechanism for flaky tests without using third-party libraries?",
+    a: "In TestNG, implement <code>IRetryAnalyzer</code>: override <code>retry(ITestResult)</code> to return true if retry count < max (e.g., 2). Annotate tests with <code>@Test(retryAnalyzer = RetryAnalyzer.class)</code> or apply globally via a <code>IAnnotationTransformer</code> listener. For JUnit 5, use <code>@RepeatedTest</code> or implement a custom <code>TestExecutionExceptionHandler</code>. Log each retry attempt and mark the final failure clearly in reports."
+  },
+  {
+    n: 12, tags: ['adv'], diff: 'hard',
+    q: "Your test suite needs to run on multiple browsers in parallel. How do you architect this without test interference?",
+    a: "Use <code>ThreadLocal&lt;WebDriver&gt;</code> to store a driver instance per thread — this prevents threads from sharing a driver. Initialize in a <code>@BeforeMethod</code> using <code>threadLocalDriver.set(createDriver(browserParam))</code>. Retrieve via <code>threadLocalDriver.get()</code> and quit in <code>@AfterMethod</code>. Configure TestNG's <code>parallel='methods'</code> or <code>parallel='tests'</code> with <code>thread-count</code>. Use a factory pattern for driver creation based on a system property like <code>-Dbrowser=chrome</code>."
+  },
+  {
+    n: 13, tags: ['adv'], diff: 'hard',
+    q: "How would you intercept and validate an API call made by the browser during an end-to-end test?",
+    a: "Use <strong>BrowserMob Proxy</strong> embedded in the test. Start the proxy, create a <code>ChromeOptions</code> with the proxy configured, and attach a <code>RequestFilter</code> or <code>ResponseFilter</code>. Capture the <code>HarEntry</code> for the target URL. Alternatively, use Selenium 4's <strong>CDP (Chrome DevTools Protocol)</strong> via <code>HasDevTools</code>: enable <code>Network</code> domain and listen to <code>Network.responseReceived</code> events to inspect payloads."
+  },
+  {
+    n: 14, tags: ['adv'], diff: 'med',
+    q: "An element is visible but Selenium says it's not clickable because another element is on top. How do you debug and fix it?",
+    a: "This is an <code>ElementClickInterceptedException</code>. Debug by inspecting z-index, overlapping modals, sticky headers, or cookie banners. Fixes: (1) Scroll element into view first using <code>JavascriptExecutor: scrollIntoView(true)</code>. (2) Dismiss overlapping elements (cookie banner, tooltips). (3) Use <code>JavascriptExecutor</code> to click directly: <code>js.executeScript('arguments[0].click()', element)</code>. (4) Use <code>Actions.moveToElement(el).click().perform()</code> which may bypass interception."
+  },
+  {
+    n: 15, tags: ['adv'], diff: 'hard',
+    q: "How do you test an OTP-based login flow in an automated test?",
+    a: "Several approaches: (1) <strong>Bypass in test environment</strong> — configure the app to accept a static OTP (e.g., '000000') in non-prod. (2) <strong>Email/SMS API</strong> — use a test email inbox API (like Mailinator or a dedicated test inbox) and parse the OTP via REST API after triggering. (3) <strong>TOTP library</strong> — if the OTP is time-based, use a library like <code>aerogear-otp-java</code> with the shared secret. The best practice is option 1 — test the OTP UX separately."
+  },
+  {
+    n: 16, tags: ['adv'], diff: 'med',
+    q: "How do you handle dynamic locators where element IDs change on every page load (e.g., id='btn_12345')?",
+    a: "Avoid ID-based locators entirely for such elements. Use stable alternatives: (1) <code>CSS</code> or <code>XPath</code> based on relative structure — e.g., <code>//button[contains(@class,'submit-btn')]</code>. (2) Locate by visible text: <code>By.linkText()</code> or <code>xpath[text()='Submit']</code>. (3) Use <code>data-testid</code> attributes — request the dev team to add stable <code>data-*</code> attributes for automation. (4) Partial attribute matching: <code>css=[id^='btn_']</code>."
+  },
+  {
+    n: 17, tags: ['adv'], diff: 'hard',
+    q: "Describe how you'd test a real-time chart (e.g., stock ticker) that updates every second.",
+    a: "Capture initial data points using <code>WebElement.getText()</code> or <code>getAttribute</code>. Wait a defined interval (e.g., 3 seconds). Capture again and assert the values have changed. For validation of data correctness, intercept the underlying WebSocket or API using CDP (<code>Network.webSocketFrameReceived</code>). For visual regression, use <code>AShot</code> or Applitools to screenshot the chart region and compare over time. Don't use hard sleeps — poll with <code>FluentWait</code>."
+  },
+  {
+    n: 18, tags: ['adv'], diff: 'med',
+    q: "How would you automate testing of a drag-and-drop Kanban board where cards move between columns?",
+    a: "Use Selenium's <code>Actions</code> class: <code>actions.dragAndDrop(sourceCard, targetColumn).perform()</code>. If HTML5 events are required, inject a JS drag-and-drop simulator. After the drop, verify the card's parent element is the target column using <code>card.findElement(By.xpath('..'))</code> or check the column's child count. Also assert via the backend API that the card's status changed, as it's a stronger assertion than DOM position alone."
+  },
+  {
+    n: 19, tags: ['adv'], diff: 'hard',
+    q: "Your test needs to validate content inside a Shadow DOM. How do you access shadow root elements?",
+    a: "Selenium 4.1+ has native shadow DOM support: <code>driver.findElement(By.cssSelector('host-element')).getShadowRoot().findElement(By.cssSelector('inner-element'))</code>. For older versions, use <code>JavascriptExecutor</code>: <code>js.executeScript('return arguments[0].shadowRoot', hostElement)</code> which returns a <code>SearchContext</code>. Note: you <strong>cannot</strong> use XPath inside shadow DOM — only CSS selectors work. Nested shadow roots require chaining <code>getShadowRoot()</code> calls."
+  },
+  {
+    n: 20, tags: ['adv'], diff: 'med',
+    q: "How would you validate that a specific network request was NOT made during a user flow?",
+    a: "Use CDP network interception or BrowserMob Proxy to collect all network requests during the test. After the flow completes, assert that no entry in the captured HAR matches the URL pattern you're checking for. With CDP: enable the <code>Network</code> domain, accumulate <code>requestWillBeSent</code> events in a <code>CopyOnWriteArrayList</code>, then at assertion time filter the list for the unwanted URL and assert the list is empty."
+  },
+
+  // ── FRAMEWORKS ──
+  {
+    n: 21, tags: ['fw'], diff: 'med',
+    q: "How do you implement Page Object Model for a page that has dynamic components loaded via AJAX?",
+    a: "In the Page Object, don't initialize elements with <code>PageFactory.initElements</code> eagerly for dynamic sections. Instead, use factory methods that locate elements on-demand. Add explicit waits inside page object methods: <code>waitForElementVisible(By.cssSelector('.result'))</code>. For AJAX-heavy pages, create a base page method <code>waitForAjax()</code> that uses JS executor: <code>document.readyState == 'complete'</code> and checks jQuery's <code>$.active == 0</code> if applicable."
+  },
+  {
+    n: 22, tags: ['fw'], diff: 'hard',
+    q: "Design a data-driven test for a form with 20+ field combinations using TestNG DataProvider.",
+    a: "Create a <code>@DataProvider</code> that reads test data from an Excel/CSV file using Apache POI or OpenCSV. Return <code>Object[][]</code> where each row maps to a test case. Annotate the <code>@Test</code> method with <code>dataProvider='formData'</code>. Use a POJO (e.g., <code>FormData</code>) to represent each row for type safety. Add a 'expected' or 'result' column in the sheet to drive assertions. Tag rows as 'positive'/'negative' and filter with a <code>DataProviderInterceptor</code> if needed."
+  },
+  {
+    n: 23, tags: ['fw'], diff: 'hard',
+    q: "How do you structure a Cucumber BDD framework for a large team with 100+ feature files?",
+    a: "Organize feature files by domain/module in subdirectories (e.g., <code>features/checkout/</code>, <code>features/auth/</code>). Share step definitions using a base package with modular step classes per domain. Use dependency injection (PicoContainer or Spring) to share state (e.g., <code>ScenarioContext</code>) between step classes without static variables. Use tags (<code>@smoke</code>, <code>@regression</code>) for selective runs. Generate Allure reports from Cucumber JSON output. Keep step definitions thin — delegate to page objects."
+  },
+  {
+    n: 24, tags: ['fw'], diff: 'med',
+    q: "You inherit a framework with no Page Object pattern — just one giant test class with 2000 lines. How do you refactor it?",
+    a: "Incremental approach: (1) Identify distinct pages/flows in the code. (2) Extract locators and actions for each page into a Page Object class. (3) Create a <code>BasePage</code> with common utilities (waits, clicks, getText). (4) Introduce a driver factory to decouple driver creation. (5) Move test data to properties/JSON files. (6) Run existing tests after each refactor cycle to ensure nothing broke. Don't refactor all at once — do it alongside new feature work."
+  },
+  {
+    n: 25, tags: ['fw'], diff: 'hard',
+    q: "How would you implement a Fluent/Builder pattern in your Page Object for a complex form page?",
+    a: "Implement each setter to return <code>this</code> (the page object): <code>public CheckoutPage enterName(String name) { nameField.sendKeys(name); return this; }</code>. This enables method chaining: <code>checkoutPage.enterName('John').enterEmail('a@b.com').selectCountry('US').submit()</code>. The final action (e.g., <code>submit()</code>) returns the next page object. This pattern makes tests readable, reduces boilerplate, and keeps test logic at the test layer."
+  },
+  {
+    n: 26, tags: ['fw'], diff: 'med',
+    q: "How do you manage test configuration (URLs, credentials, timeouts) across multiple environments like Dev, QA, and Prod?",
+    a: "Use a properties file per environment (<code>config-qa.properties</code>, <code>config-prod.properties</code>). Load based on a Maven profile or system property: <code>-Denv=qa</code>. Create a <code>ConfigReader</code> singleton that loads the correct file at startup. Store sensitive data (credentials) in environment variables or a secrets manager — never in the repo. Use <code>@Value</code> injection if Spring is used, or a <code>Properties</code> object otherwise. Override specific values via CLI for CI pipelines."
+  },
+  {
+    n: 27, tags: ['fw'], diff: 'med',
+    q: "How do you integrate your Selenium test suite with Jenkins and trigger runs on every pull request?",
+    a: "Create a <code>Jenkinsfile</code> with stages: Checkout → Build → Test → Report. Configure a multibranch pipeline or a webhook from GitHub/GitLab to trigger on PR events. Pass browser and environment params as pipeline parameters. Archive Allure/Surefire reports as artifacts. Use <code>junit 'target/surefire-reports/**/*.xml'</code> for test result trending. Add a quality gate: if failure rate exceeds threshold, mark the build UNSTABLE. Run smoke tests on PR and full regression on merge."
+  },
+  {
+    n: 28, tags: ['fw'], diff: 'hard',
+    q: "Your test uses a third-party payment gateway that you can't automate. How do you handle this dependency?",
+    a: "Use a <strong>test double</strong>: (1) <strong>Mock the payment API</strong> using WireMock — stub the gateway endpoint to return a success response. (2) Use the gateway's <strong>sandbox/test environment</strong> with test card numbers. (3) For UI-only tests, work with devs to add a feature flag that bypasses the gateway in test mode. Always validate the integration separately using API tests or a dedicated payment service contract test (Pact)."
+  },
+  {
+    n: 29, tags: ['fw'], diff: 'med',
+    q: "How do you generate Allure reports and integrate them with your CI/CD pipeline?",
+    a: "Add <code>allure-testng</code> dependency and Allure Maven plugin. Annotate tests with <code>@Epic</code>, <code>@Feature</code>, <code>@Story</code>, <code>@Severity</code>. Run tests — Allure generates JSON results in <code>allure-results/</code>. In Jenkins, install the Allure plugin and configure it to read from that path. Use <code>@Attachment</code> to attach screenshots. Use <code>@Step</code> in page objects for granular step tracking. Serve the report as an artifact — Allure generates a full HTML site."
+  },
+  {
+    n: 30, tags: ['fw'], diff: 'hard',
+    q: "How would you implement a custom annotation that marks a test as 'known-flaky' and excludes it from failure counts in CI?",
+    a: "Create a custom annotation <code>@KnownFlaky(issue='JIRA-123')</code>. Implement a TestNG <code>ITestListener</code> that checks <code>testResult.getMethod().getConstructorOrMethod().getMethod().getAnnotation(KnownFlaky.class)</code>. In <code>onTestFailure</code>, if the annotation is present, override the result to SKIP and log a warning with the issue link. This prevents CI from failing the build while keeping flaky tests tracked. Document and review <code>@KnownFlaky</code> annotations regularly."
+  },
+
+  // ── DESIGN / ARCHITECTURE ──
+  {
+    n: 31, tags: ['design'], diff: 'hard',
+    q: "How would you design a test automation framework from scratch for a React SPA with a Java Spring Boot backend?",
+    a: "Layer the framework: (1) <strong>Core</strong> — <code>DriverFactory</code>, <code>BasePage</code>, <code>BaseTest</code>, config manager. (2) <strong>Page Objects</strong> — one class per page/component. (3) <strong>API layer</strong> — RestAssured clients for backend setup/teardown and verification. (4) <strong>Tests</strong> — TestNG or JUnit 5. (5) <strong>Utilities</strong> — reporters, data helpers, waits. Use Maven multi-module for separation. Wire with TestNG listeners for reporting. Add a <code>TestDataFactory</code> using the API to create test state rather than UI setup."
+  },
+  {
+    n: 32, tags: ['design'], diff: 'med',
+    q: "What's your strategy for keeping locators maintainable when the UI changes frequently?",
+    a: "Advocate with the dev team to add <code>data-testid</code> or <code>aria-label</code> attributes to interactive elements — these are stable and semantically meaningful. Store all locators in a dedicated constants file or as <code>By</code> fields in page objects. Avoid XPath with absolute paths; prefer relative CSS selectors. When the UI changes, you only update the locator in one place (the page object). Use visual testing tools (Applitools) as a complementary layer to catch regressions without fragile locators."
+  },
+  {
+    n: 33, tags: ['design'], diff: 'hard',
+    q: "How do you decide what to automate vs. leave for manual testing?",
+    a: "Automate: high-frequency regression scenarios, smoke/sanity checks, data-driven flows, cross-browser checks, and APIs. Don't automate: exploratory testing, one-time tests, tests with very high maintenance cost relative to value, and UI flows that change weekly. Use the <strong>Test Automation Pyramid</strong>: more unit tests, fewer integration, fewer UI E2E. For UI, automate critical user journeys (happy paths + key negative paths). Measure ROI: if automation setup takes 8h and the manual test takes 5 min/run, you need 96+ runs to break even."
+  },
+  {
+    n: 34, tags: ['design'], diff: 'hard',
+    q: "How would you implement test isolation to ensure tests don't depend on each other's data?",
+    a: "Each test should create its own data via API calls in <code>@BeforeMethod</code> and clean up in <code>@AfterMethod</code>. Use a <code>TestDataFactory</code> that calls backend APIs to seed users, orders, etc. Use database rollback (if you have DB access) or a test-specific user account per test. Never rely on static shared data. For UI tests that require login, use a pre-generated auth token to bypass the login flow and set cookies directly via <code>driver.manage().addCookie()</code>."
+  },
+  {
+    n: 35, tags: ['design'], diff: 'med',
+    q: "A new team member says 'every test should be independent.' But your checkout test requires a user to be logged in. How do you handle this?",
+    a: "Login is a <strong>precondition</strong>, not a dependency between tests. Fulfill it efficiently: (1) Call the login API directly and inject the session cookie with <code>driver.manage().addCookie()</code> instead of using the UI login flow every test. (2) Use a <code>@BeforeClass</code> login that creates a session once per class if tests share a user context. This makes tests independent from each other while still being fast. Avoid using <code>@BeforeTest</code> with shared state between test methods."
+  },
+
+  // ── DEBUGGING ──
+  {
+    n: 36, tags: ['debug'], diff: 'med',
+    q: "A test passes locally but fails on a remote Selenium Grid. What are the first things you check?",
+    a: "Check: (1) <strong>Browser version mismatch</strong> — Grid nodes may have a different Chrome version than local. (2) <strong>Screen resolution</strong> — Grid nodes may use 1024×768 default; responsive layouts might hide elements. (3) <strong>Network latency</strong> — remote execution is slower; increase explicit wait timeouts. (4) <strong>File paths</strong> — local file uploads won't work on Grid; use remote file detection. (5) <strong>Headless vs headed</strong> — some JS events behave differently. Add full-page screenshots on failure for Grid tests."
+  },
+  {
+    n: 37, tags: ['debug'], diff: 'hard',
+    q: "You have 500 tests and 30 are randomly failing (different tests each run). How do you identify and fix the root cause?",
+    a: "This is a flakiness problem. Steps: (1) Run the suite 5 times and collect which tests fail — look for patterns (same tests repeatedly = flaky, random = environment issue). (2) Enable video recording or screenshots at each step using AShot. (3) Add timing logs to identify slow element waits. (4) Check for <code>ThreadLocal</code> misuse in parallel runs (shared state). (5) Look for order dependency — run tests in random order to surface it. (6) Use Allure history to see flakiness trends. Introduce quarantine tags for confirmed flaky tests."
+  },
+  {
+    n: 38, tags: ['debug'], diff: 'med',
+    q: "How do you debug a test that passes in isolation but fails when run as part of the full test suite?",
+    a: "This indicates test pollution — one test is affecting another. Debug by: (1) Binary search — run the full suite but progressively halve it to find which test causes the failure. (2) Check shared state: static variables, shared <code>WebDriver</code> instances, or global configuration changed by a previous test. (3) Inspect <code>@BeforeClass</code>/<code>@AfterClass</code> methods — ensure they don't leave side effects. (4) Check database/API state — previous test may have left data that breaks assumptions of the failing test."
+  },
+  {
+    n: 39, tags: ['debug'], diff: 'hard',
+    q: "Your test suite's run time has grown from 20 minutes to 2 hours over 6 months. How do you optimize it?",
+    a: "(1) <strong>Parallelize</strong>: run tests in parallel using TestNG's thread config or Selenium Grid. (2) <strong>Remove redundancy</strong>: deduplicate tests covering the same flow. (3) <strong>API shortcuts</strong>: replace UI setup (login, create data) with direct API calls. (4) <strong>Categorize</strong>: run only smoke tests on PRs; full suite nightly. (5) <strong>Profile slow tests</strong>: identify the top 10 slowest tests with TestNG timing reports — often a few tests cause most of the bloat. (6) <strong>Headless browsers</strong> on CI are faster than headed."
+  },
+  {
+    n: 40, tags: ['debug'], diff: 'med',
+    q: "An assertion fails because the element text has a leading/trailing whitespace or Unicode character. How do you handle this robustly?",
+    a: "Never use raw <code>getText().equals(expected)</code> without sanitization. Use <code>getText().trim().equals(expected)</code> as a minimum. For Unicode/non-breaking spaces, use <code>replaceAll('\\\\s+', ' ').trim()</code>. For locale-specific text (accented chars), use <code>Normalizer.normalize(text, Form.NFC)</code> before comparing. Create a utility method <code>assertTextEquals(element, expected)</code> that handles all these cases consistently. Also check if the expected value in test data has hidden characters (paste into a hex viewer)."
+  },
+
+  // ── PERFORMANCE / STABILITY ──
+  {
+    n: 41, tags: ['perf'], diff: 'hard',
+    q: "How would you measure and assert page load performance within a Selenium test?",
+    a: "Use the <strong>Navigation Timing API</strong> via JavaScript: <code>window.performance.timing</code>. Extract metrics like <code>loadEventEnd - navigationStart</code> for total load time. Use CDP via Selenium 4: enable <code>Performance</code> domain and call <code>getMetrics()</code> for FCP, LCP, DOM size, etc. Assert that load time < threshold (e.g., < 3000ms). For more comprehensive performance testing, combine with tools like Lighthouse CLI triggered programmatically, or integrate with Gatling/JMeter for load testing."
+  },
+  {
+    n: 42, tags: ['perf'], diff: 'med',
+    q: "You're running 100 parallel tests on a Selenium Grid. How do you prevent node overload?",
+    a: "Configure Grid with a node <code>maxSessions</code> limit matching CPU cores (rule of thumb: 1 browser per core). Use <code>sessionTimeout</code> to auto-release stuck sessions. Implement a queue with <code>--session-request-timeout</code> in Grid 4. On the test side, use a semaphore or bounded thread pool in TestNG's <code>thread-count</code>. Monitor Grid with its built-in dashboard. Use cloud providers (BrowserStack, SauceLabs) as elastic capacity for burst runs. Distribute tests across nodes using TestNG's <code>suitethreadpoolsize</code>."
+  },
+  {
+    n: 43, tags: ['perf'], diff: 'hard',
+    q: "How would you implement visual regression testing to catch unintended CSS changes?",
+    a: "Use <strong>AShot</strong> (open source) or <strong>Applitools Eyes</strong>. With AShot: take a baseline screenshot, store it. On subsequent runs, take a new screenshot and use <code>ImageDiff</code> to compare with a pixel tolerance threshold (e.g., 2%). Flag differences above threshold. For Applitools: call <code>eyes.checkWindow('Page Name')</code> and the AI comparison handles dynamic content automatically. Integrate into nightly runs. Store baselines in version control or a dedicated image storage service."
+  },
+  {
+    n: 44, tags: ['perf'], diff: 'med',
+    q: "How do you handle tests that rely on emails (e.g., registration confirmation flow)?",
+    a: "Use a <strong>dedicated test email service</strong>: Mailinator (public), Guerrilla Mail, or a self-hosted MailHog. After triggering the email action, poll the inbox API with retry logic until the email arrives (usually < 5s in test env). Parse the email body for the confirmation link or OTP using regex. Set a test-specific email domain so only test emails go to this inbox. Clean up by deleting the inbox after the test. Never use real inboxes in automation — they're slow, flaky, and have rate limits."
+  },
+  {
+    n: 45, tags: ['perf'], diff: 'hard',
+    q: "How do you ensure your automation tests remain stable when the application is under heavy load?",
+    a: "Increase explicit wait timeouts in load test configs (e.g., 30s instead of 10s). Add retry logic for transient failures (connection resets, 503s). Use <code>FluentWait</code> with polling intervals and ignore specific exceptions (<code>NoSuchElementException</code>, <code>StaleElementReferenceException</code>). Separate performance testing from functional test runs — don't run automation against a load-tested environment simultaneously. Add assertions for response time: use CDP Network monitoring to flag responses > 5s."
+  },
+
+  // ── MIXED / SCENARIO ──
+  {
+    n: 46, tags: ['adv'], diff: 'hard',
+    q: "You need to test a web app that uses WebSockets for real-time notifications. How do you validate the notifications appear correctly?",
+    a: "Use CDP's <code>Network</code> domain to intercept WebSocket frames: listen to <code>Network.webSocketFrameReceived</code> events and capture the payload. Assert that the expected message was received within a timeout. On the UI side, after triggering the server event, use <code>FluentWait</code> to poll until the notification element appears. For bidirectional validation, compare the WebSocket payload data with what's rendered in the UI notification."
+  },
+  {
+    n: 47, tags: ['design'], diff: 'med',
+    q: "A product manager asks you to automate 200 new scenarios in 2 weeks. How do you handle this request?",
+    a: "Push back with data: (1) Estimate effort per scenario — UI automation averages 2–4 hours per well-structured test including page objects, data, and review. 200 tests = 400–800 hours. (2) Prioritize: automate the top 30–40 critical paths first and deliver in 2 weeks. (3) Propose a strategy: automate at API level where possible (faster, more stable). (4) Discuss test value: not all 200 are equal — some may not need automation. Present a risk-based prioritization matrix."
+  },
+  {
+    n: 48, tags: ['fw'], diff: 'hard',
+    q: "How would you implement API + UI hybrid tests where backend state is set via API and verified via UI?",
+    a: "In <code>@BeforeMethod</code>, use RestAssured to call the backend API and create test data (user, order, etc.) — this is much faster than UI setup. Store returned IDs in test context. In the test, navigate the UI to verify the data created via API is displayed correctly. This hybrid approach tests the full stack while keeping tests fast and reliable. In <code>@AfterMethod</code>, use API calls to clean up data. This pattern dramatically reduces test execution time vs pure UI setup."
+  },
+  {
+    n: 49, tags: ['debug'], diff: 'med',
+    q: "You're asked to automate a date picker that blocks direct input and requires clicking through a calendar widget. How do you approach it?",
+    a: "First attempt: <code>JavascriptExecutor</code> to set the input value directly and trigger change events — <code>js.executeScript('arguments[0].value=arguments[1]', input, '2024-12-25')</code>. If the widget is React/Angular controlled, also dispatch an <code>input</code> and <code>change</code> event. If JS injection doesn't work, simulate UI clicks: open picker, navigate to target month using previous/next arrows, then click the day. Create a reusable <code>DatePickerComponent</code> page object that calculates navigation clicks from the current displayed month."
+  },
+  {
+    n: 50, tags: ['adv'], diff: 'hard',
+    q: "The dev team is adopting micro-frontends. How does this impact your Selenium test strategy?",
+    a: "Micro-frontends may mean each MFE is deployed independently and may use different frameworks. Impact: (1) <strong>Shadow DOM</strong> — MFEs often use Web Components with shadow roots; update locator strategy. (2) <strong>Cross-origin iframes</strong> — some MFEs load in iframes from different origins, limiting Selenium's access. (3) <strong>Independent deployments</strong> — version mismatches between MFEs can cause integration bugs; E2E tests become more critical. (4) <strong>Test ownership</strong> — align test ownership with MFE ownership. Consider contract testing (Pact) between MFEs."
+  }
+];
+
+const tagMap = {
+  core: 'tag-core', adv: 'tag-adv', fw: 'tag-fw',
+  perf: 'tag-perf', design: 'tag-design', debug: 'tag-debug'
+};
+const tagLabel = {
+  core: 'Core Selenium', adv: 'Advanced', fw: 'Framework',
+  perf: 'Performance', design: 'Design', debug: 'Debugging'
+};
+const diffLabel = { easy: 'diff-easy', med: 'diff-med', hard: 'diff-hard' };
+
+function buildCards(filter = 'all') {
+  const list = document.getElementById('qList');
+  list.innerHTML = '';
+  const filtered = filter === 'all' ? questions : questions.filter(q => q.tags.includes(filter));
+  filtered.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.style.animationDelay = `${i * 0.04}s`;
+
+    const tagsHtml = q.tags.map(t =>
+      `<span class="tag ${tagMap[t]}">${tagLabel[t]}</span>`
+    ).join('');
+
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">${String(q.n).padStart(2,'0')}</span>
+        <div class="q-content">
+          <div class="q-tags">
+            ${tagsHtml}
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-left:4px;">
+              <span class="diff ${diffLabel[q.diff]}"></span>${q.diff}
+            </span>
+          </div>
+          <div class="q-text">${q.q}</div>
+        </div>
+        <span class="q-chevron">▾</span>
+      </div>
+      <div class="q-answer">
+        <div class="q-answer-inner">
+          <div class="answer-label">▸ Model Answer</div>
+          <div class="answer-text">${q.a}</div>
+        </div>
+      </div>
+    `;
+
+    card.querySelector('.q-header').addEventListener('click', () => {
+      const isOpen = card.classList.contains('open');
+      document.querySelectorAll('.q-card.open').forEach(c => c.classList.remove('open'));
+      if (!isOpen) card.classList.add('open');
+    });
+
+    list.appendChild(card);
+  });
+}
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    buildCards(btn.dataset.filter);
+  });
+});
+
+buildCards();
+</script>
+</body>
+</html>
